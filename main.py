@@ -177,6 +177,12 @@ GUIDE = """درود بر حضار محترم.
 ۲۹) «زنجیره کلمات»؛ سپس هر نفر کلمه‌ای بگوید که با حرف آخر کلمهٔ قبلی شروع شود؛ برای توقف: «پایان زنجیره»، «توقف زنجیره» یا «استاپ».
 ۳۰) «هدف گروه ۵۰۰» و «وضعیت هدف» : تعیین و مشاهدهٔ هدف تعداد پیام‌های گروه.
 ۳۱) «دادگاه یحیوی» : تشکیل دادگاه طنز، طرح اتهام‌های عجیب، شنیدن دفاعیات و صدور حکم توسط قاضی یحیوی.
+۳۲) «تحلیل کن متن» : تحلیل قانون‌محور و طنزآمیز لحن، موضوع و ساختار پیام.
+۳۳) «دو راهی گزینه اول | گزینه دوم» : انتخاب یکی از دو گزینه با استدلال کاملاً دیوانی.
+۳۴) «اداری کن متن» : تبدیل یک جملهٔ معمولی به نامهٔ رسمی و پر از تشریفات.
+۳۵) «تیتر بزن متن» : ساخت تیتر خبری طنزآمیز برای متن شما.
+۳۶) «سنجش متن پیام» : سنجش نمایشی هیجان متن بر اساس نشانه‌گذاری؛ نه تشخیص واقعی احساسات.
+۳۷) «حکم بده موضوع» : صدور رأی طنزآمیز دربارهٔ یک موضوع.
 
 برای لغو بازی جاری: «پایان بازی».
 تذکر دیوان: لقب‌ها شوخی‌اند؛ توهین، افشای اطلاعات خصوصی و مزاحمت برای اعضا در مرام یحیوی جایی ندارد."""
@@ -2057,7 +2063,7 @@ def analyze_text(message):
 
     clean = message.lower()
     matches = []
-        for rule in ANALYSIS_RULES:
+    for rule in ANALYSIS_RULES:
         score = sum(1 for word in rule["words"] if word in clean)
         if score:
             matches.append((score, rule))
@@ -2092,6 +2098,71 @@ def analyze_text(message):
         f"⚖️ حکم نهایی:\n{verdict}\n\n"
         "📌 تذکر علمی: این تحلیل صرفاً بر اساس واژه‌های پیام است و ذهن‌خوانی محسوب نمی‌شود."
     )
+
+
+def yahyavi_decision(payload):
+    options = [x.strip() for x in payload.split("|") if x.strip()]
+    if len(options) != 2 or any(len(x) > 100 for x in options):
+        return "قالب درست: دو راهی گزینه اول | گزینه دوم\nدیوان فعلاً با بیش از دو واقعیت هم‌زمان کنار نمی‌آید."
+    chosen = random.choice(options)
+    reasons = [
+        "بر اساس بررسی‌های محرمانهٔ قوری و کمیتهٔ چای.",
+        "چون سبیل مبارک هنگام شنیدن این گزینه اندکی به سمت راست متمایل شد.",
+        "طبق بند ۷۴۰ آیین‌نامهٔ تصمیم‌های بی‌دلیل اما قاطع.",
+        "پس از مشورت با سه کارشناس که هر سه در جلسه خواب بودند."
+    ]
+    return f"⚖️ کمیسیون تصمیم‌گیری یحیوی\n\nگزینهٔ منتخب: {chosen}\n\nدلیل: {random.choice(reasons)}\n\nاین رأی قطعی است؛ مگر اینکه قوری نظر دیگری داشته باشد."
+
+
+def yahyavi_official(payload):
+    payload = payload.strip()
+    if not 3 <= len(payload) <= 500:
+        return "قالب درست: اداری کن متن\nمتن باید بین ۳ تا ۵۰۰ نویسه باشد."
+    openings = ["بدین‌وسیله به استحضار می‌رساند که", "احتراماً، حسب بررسی‌های اولیه اعلام می‌گردد که", "پیرو مذاکرات انجام‌شده در راهروی طبقهٔ نامعلوم، مقرر شد که"]
+    endings = ["خواهشمند است مراتب را در اسرع وقت و با حفظ آرامش قوری پیگیری فرمایید.", "این تصمیم تا زمان امضای سبیل‌الرئیس لازم‌الاجراست.", "عدم اقدام، موجب تشکیل کمیته‌ای دیگر با خروجی نامعلوم خواهد شد."]
+    return f"📄 مکاتبهٔ رسمی دیوان\n\n{random.choice(openings)} {payload.rstrip(' .،')}؛ {random.choice(endings)}\n\nرونوشت: ادارهٔ کل امور سماور و بایگانی تصمیمات نیمه‌تمام"
+
+
+def yahyavi_headline(payload):
+    payload = payload.strip()
+    if not 3 <= len(payload) <= 300:
+        return "قالب درست: تیتر بزن متن\nمتن باید بین ۳ تا ۳۰۰ نویسه باشد."
+    prefixes = ["گزارش فوری دیوان:", "تحول تازه در پروندهٔ امروز:", "منابع نزدیک به قوری خبر می‌دهند:", "در اتفاقی کم‌سابقه:"]
+    suffixes = ["؛ سبیل‌ها در آماده‌باش‌اند", "؛ کمیتهٔ بررسی تشکیل شد", "؛ هنوز کسی مسئولیت را نپذیرفته است", "؛ جزئیات بیشتر پس از چای اعلام می‌شود"]
+    compact = re.sub(r"\s+", " ", payload)
+    if len(compact) > 115:
+        compact = compact[:112].rsplit(" ", 1)[0] + "…"
+    return f"📰 {random.choice(prefixes)}\n{compact}{random.choice(suffixes)}"
+
+
+def yahyavi_meter(payload):
+    payload = payload.strip()
+    if not payload:
+        return "قالب درست: سنجش متن پیام شما"
+    exclamations = payload.count("!") + payload.count("！")
+    questions = payload.count("?") + payload.count("؟")
+    caps = sum(1 for ch in payload if ch.isupper())
+    score = min(100, exclamations * 12 + questions * 8 + caps * 2 + len(payload) // 12)
+    if score < 20:
+        level, note = "آرام", "متن فعلاً با فشار خون عادی در جریان است."
+    elif score < 50:
+        level, note = "قابل توجه", "یک ابروی قاضی بالا رفته؛ اما جلسه ادامه دارد."
+    else:
+        level, note = "پرالتهاب", "قوری از اتاق خارج شد و درخواست میانجی‌گری کرد."
+    return f"📊 دستگاه سنجش هیجان یحیوی\n\nسطح نمایشی: {level}\nشاخص ساختگی هیجان: {score}/100\nعلامت سؤال: {questions}\nعلامت تعجب: {exclamations}\n\n{note}\n\nتذکر: این شاخص صرفاً بازی متنی است و ارزیابی روان‌شناختی نیست."
+
+
+def yahyavi_ruling(payload):
+    payload = payload.strip()
+    if not 3 <= len(payload) <= 300:
+        return "قالب درست: حکم بده موضوع\nموضوع باید بین ۳ تا ۳۰۰ نویسه باشد."
+    verdicts = [
+        "موضوع برای بررسی به کمیتهٔ سه‌نفره ارجاع می‌شود؛ هر سه نفر هنوز انتخاب نشده‌اند.",
+        "با رأی قاطع یک چشم ناظر، موضوع فعلاً در وضعیت «بگذار ببینیم چه می‌شود» قرار گرفت.",
+        "متهم به ارائهٔ توضیح تکمیلی، یک استکان چای و دو برگ مستندات محکوم شد.",
+        "پرونده مختومه نیست؛ صرفاً زیر چند پروندهٔ دیگر گم شده است."
+    ]
+    return f"⚖️ رأی مقدماتی دیوان یحیوی\n\nموضوع: {payload}\n\nنظر هیئت: {random.choice(verdicts)}\n\nاین رأی طنز است و ارزش حقوقی ندارد."
 
 def normalize(value):
     value = str(value or "").replace("ي", "ی").replace("ك", "ک")
@@ -2766,11 +2837,6 @@ def handle(message):
             send(chat_id, "⚔️ تقسیم‌بندی رسمی دیوان:\nتیم اول: " + "، ".join(team_a) + "\nتیم دوم: " + "، ".join(team_b))
         return
 
-    # قابلیت ۲۵: فال طنزآمیز
-    if t in ("فال یحیوی", "فال"):
-        send(chat_id, random.choice(FORTUNES))
-        return
-
     # قابلیت ۲۶: داستان اشتراکی
     if t == "شروع داستان":
         con = connect()
@@ -2897,6 +2963,32 @@ def handle(message):
         else:
             send(chat_id, "جناب، متن را هم ارائه کنید! نمونه: تحلیل کن من فردا درس می‌خوانم.")
 
+        return
+
+    # قابلیت ۳۳: تصمیم‌گیری دو گزینه‌ای
+    if t.startswith("دو راهی "):
+        send(chat_id, yahyavi_decision(raw_text[len("دو راهی "):]))
+        return
+
+    # قابلیت ۳۴: تبدیل متن به مکاتبهٔ اداری یحیوی
+    if t.startswith("اداری کن "):
+        send(chat_id, yahyavi_official(raw_text[len("اداری کن "):]))
+        return
+
+    # قابلیت ۳۵: تیترسازی طنزآمیز
+    if t.startswith("تیتر بزن "):
+        send(chat_id, yahyavi_headline(raw_text[len("تیتر بزن "):]))
+        return
+
+    # قابلیت ۳۶: سنجش نمایشی هیجان متن
+    if t.startswith("سنجش متن"):
+        payload = raw_text[len("سنجش متن"):].strip(" :،")
+        send(chat_id, yahyavi_meter(payload))
+        return
+
+    # قابلیت ۳۷: صدور حکم طنز برای موضوع
+    if t.startswith("حکم بده "):
+        send(chat_id, yahyavi_ruling(raw_text[len("حکم بده "):]))
         return
 
     # پاسخ به بازی‌های فعال
