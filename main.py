@@ -2164,6 +2164,21 @@ def yahyavi_ruling(payload):
     ]
     return f"⚖️ رأی مقدماتی دیوان یحیوی\n\nموضوع: {payload}\n\nنظر هیئت: {random.choice(verdicts)}\n\nاین رأی طنز است و ارزش حقوقی ندارد."
 
+def get_random_court():
+    """ساخت یک پروندهٔ تصادفی از مجموعهٔ سناریوهای دادگاه یحیوی."""
+    if not COURT_SCENARIOS:
+        return "⚖️ دیوان یحیوی امروز پرونده‌ای در بایگانی نیافت؛ احتمالاً بایگان مرخصی است."
+    case = random.choice(COURT_SCENARIOS)
+    return (
+        "⚖️ دیوان عالی یحیوی تشکیل جلسه داد\n\n"
+        f"📁 {case['title']}\n\n"
+        f"اتهام: {case['crime']}\n\n"
+        f"دفاعیات متهم: {case['defense']}\n\n"
+        f"🔨 حکم قاضی یحیوی: {case['verdict']}\n\n"
+        "رأی صادره قطعی، عجیب و فاقد هرگونه اعتبار حقوقی است."
+    )
+
+
 def normalize(value):
     value = str(value or "").replace("ي", "ی").replace("ك", "ک")
     value = value.replace("\u200c", " ").replace("‌", " ")
